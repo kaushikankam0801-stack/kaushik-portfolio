@@ -1,0 +1,1966 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ankam Kaushik — AI Experience Designer</title>
+<meta name="description" content="AI Experience Designer & Graduate Researcher at NIFT Mumbai — making intelligent systems feel human, intuitive, and actually useful.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ========== CSS RESET & VARIABLES ========== */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: 'Playfair Display', Georgia, serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --transition-base: 0.3s var(--ease-out-quart);
+  --transition-slow: 0.6s var(--ease-out-expo);
+  --border-radius: 16px;
+  --max-width: 1200px;
+  --section-padding: clamp(80px, 12vh, 160px);
+}
+
+/* ========== DARK THEME (DEFAULT) ========== */
+[data-theme="dark"] {
+  --bg-primary: #0a0a0a;
+  --bg-secondary: #111111;
+  --bg-card: #1a1a1a;
+  --bg-card-hover: #222222;
+  --text-primary: #f5f5f5;
+  --text-secondary: #a0a0a0;
+  --text-muted: #666666;
+  --accent: #ff6b35;
+  --accent-hover: #ff8555;
+  --accent-subtle: rgba(255, 107, 53, 0.1);
+  --border-color: rgba(255, 255, 255, 0.08);
+  --border-hover: rgba(255, 255, 255, 0.15);
+  --glass-bg: rgba(10, 10, 10, 0.8);
+  --glass-border: rgba(255, 255, 255, 0.06);
+  --tag-bg: rgba(255, 255, 255, 0.06);
+  --tag-text: #cccccc;
+  --shadow-card: 0 4px 30px rgba(0,0,0,0.3);
+  --invert: 1;
+}
+
+/* ========== LIGHT THEME ========== */
+[data-theme="light"] {
+  --bg-primary: #fafafa;
+  --bg-secondary: #ffffff;
+  --bg-card: #ffffff;
+  --bg-card-hover: #f5f5f5;
+  --text-primary: #111111;
+  --text-secondary: #555555;
+  --text-muted: #999999;
+  --accent: #e85d26;
+  --accent-hover: #d44d18;
+  --accent-subtle: rgba(232, 93, 38, 0.08);
+  --border-color: rgba(0, 0, 0, 0.08);
+  --border-hover: rgba(0, 0, 0, 0.15);
+  --glass-bg: rgba(255, 255, 255, 0.85);
+  --glass-border: rgba(0, 0, 0, 0.06);
+  --tag-bg: rgba(0, 0, 0, 0.05);
+  --tag-text: #444444;
+  --shadow-card: 0 4px 30px rgba(0,0,0,0.06);
+  --invert: 0;
+}
+
+/* ========== BASE ========== */
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  line-height: 1.6;
+  overflow-x: hidden;
+  transition: background var(--transition-slow), color var(--transition-slow);
+}
+
+a { color: inherit; text-decoration: none; }
+img { max-width: 100%; display: block; }
+
+.container {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 clamp(20px, 4vw, 48px);
+}
+
+/* ========== SCROLL VIDEO SECTION ========== */
+#video-landing {
+  position: relative;
+  height: 500vh; /* Scroll space for video scrubbing */
+}
+
+#video-container {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  background: #000;
+}
+
+#video-container canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+#scroll-progress {
+  position: fixed;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: rgba(255,255,255,0.6);
+  font-size: 12px;
+  font-family: var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  z-index: 50;
+  transition: opacity 0.5s;
+  pointer-events: none;
+}
+
+#scroll-progress .bar {
+  width: 60px;
+  height: 2px;
+  background: rgba(255,255,255,0.15);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+#scroll-progress .bar-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  border-radius: 2px;
+  transition: width 0.1s linear;
+}
+
+/* Video overlay fade to portfolio */
+#video-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--bg-primary);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 10;
+  transition: background var(--transition-slow);
+}
+
+/* ========== THEME TOGGLE ========== */
+.theme-toggle {
+  position: fixed;
+  top: 28px;
+  right: 28px;
+  z-index: 1000;
+  width: 52px;
+  height: 28px;
+  border-radius: 14px;
+  border: 1.5px solid var(--border-color);
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  cursor: pointer;
+  transition: all var(--transition-base);
+  display: flex;
+  align-items: center;
+  padding: 3px;
+}
+
+.theme-toggle:hover {
+  border-color: var(--accent);
+  box-shadow: 0 0 20px rgba(255,107,53,0.15);
+}
+
+.theme-toggle .toggle-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--accent);
+  transition: transform var(--transition-base);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+}
+
+[data-theme="light"] .theme-toggle .toggle-thumb {
+  transform: translateX(24px);
+}
+
+.theme-toggle .icon-sun,
+.theme-toggle .icon-moon { position: absolute; transition: opacity var(--transition-base); }
+
+[data-theme="dark"] .theme-toggle .icon-sun { opacity: 0; }
+[data-theme="dark"] .theme-toggle .icon-moon { opacity: 1; }
+[data-theme="light"] .theme-toggle .icon-sun { opacity: 1; }
+[data-theme="light"] .theme-toggle .icon-moon { opacity: 0; }
+
+/* ========== NAVIGATION ========== */
+nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 900;
+  padding: 20px 0;
+  transition: all var(--transition-base);
+}
+
+nav.scrolled {
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--glass-border);
+  padding: 14px 0;
+}
+
+nav.hidden-nav {
+  transform: translateY(-100%);
+}
+
+.nav-inner {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 clamp(20px, 4vw, 48px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nav-logo {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  color: var(--text-primary);
+}
+
+.nav-logo span { color: var(--accent); }
+
+.nav-links {
+  display: flex;
+  gap: 32px;
+  list-style: none;
+}
+
+.nav-links a {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  transition: color var(--transition-base);
+  position: relative;
+}
+
+.nav-links a::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  width: 0;
+  height: 1.5px;
+  background: var(--accent);
+  transition: width var(--transition-base);
+}
+
+.nav-links a:hover { color: var(--text-primary); }
+.nav-links a:hover::after { width: 100%; }
+
+/* Mobile menu */
+.nav-hamburger {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+  padding: 4px;
+  background: none;
+  border: none;
+}
+
+.nav-hamburger span {
+  width: 24px;
+  height: 1.5px;
+  background: var(--text-primary);
+  transition: all var(--transition-base);
+}
+
+/* ========== HERO (POST-VIDEO) ========== */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  padding: var(--section-padding) 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+}
+
+.hero-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 32px;
+}
+
+.hero-label .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #22c55e;
+  animation: pulse-dot 2s infinite;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(34,197,94,0.4); }
+  50% { box-shadow: 0 0 0 6px rgba(34,197,94,0); }
+}
+
+.hero-name {
+  font-family: var(--font-serif);
+  font-size: clamp(48px, 8vw, 120px);
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  margin-bottom: 24px;
+}
+
+.hero-name .first { display: block; }
+.hero-name .last {
+  display: block;
+  font-style: italic;
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+.hero-title-line {
+  font-size: clamp(18px, 2.5vw, 28px);
+  font-weight: 300;
+  color: var(--text-secondary);
+  max-width: 600px;
+  line-height: 1.5;
+  margin-bottom: 40px;
+}
+
+.hero-title-line strong {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.hero-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 48px;
+}
+
+.hero-tags .tag {
+  padding: 8px 18px;
+  border-radius: 100px;
+  font-size: 13px;
+  font-weight: 500;
+  background: var(--tag-bg);
+  color: var(--tag-text);
+  border: 1px solid var(--border-color);
+  transition: all var(--transition-base);
+}
+
+.hero-tags .tag:hover {
+  border-color: var(--accent);
+  background: var(--accent-subtle);
+  color: var(--accent);
+}
+
+.hero-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 32px;
+  background: var(--accent);
+  color: #fff;
+  border-radius: 100px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  transition: all var(--transition-base);
+  border: none;
+  cursor: pointer;
+}
+
+.hero-cta:hover {
+  background: var(--accent-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(255,107,53,0.3);
+}
+
+.hero-cta svg { transition: transform var(--transition-base); }
+.hero-cta:hover svg { transform: translateX(4px); }
+
+.hero-scroll-hint {
+  position: absolute;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 12px;
+  font-family: var(--font-mono);
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(-8px); }
+}
+
+/* ========== MARQUEE TICKER ========== */
+.ticker {
+  padding: 20px 0;
+  overflow: hidden;
+  border-top: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.ticker-track {
+  display: flex;
+  gap: 48px;
+  animation: ticker-scroll 30s linear infinite;
+  width: max-content;
+}
+
+.ticker-track span {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 48px;
+}
+
+.ticker-track span::after {
+  content: '✦';
+  color: var(--accent);
+  font-size: 10px;
+}
+
+@keyframes ticker-scroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+/* ========== SECTION HEADERS ========== */
+.section-header {
+  margin-bottom: clamp(48px, 6vw, 80px);
+}
+
+.section-label {
+  font-size: 12px;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 16px;
+}
+
+.section-title {
+  font-family: var(--font-serif);
+  font-size: clamp(32px, 5vw, 56px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.section-subtitle {
+  font-size: 16px;
+  color: var(--text-secondary);
+  margin-top: 16px;
+  max-width: 500px;
+  line-height: 1.6;
+}
+
+/* ========== PROJECTS — HORIZONTAL SCROLL ========== */
+.projects {
+  padding: 0;
+}
+
+/* Outer: tall wrapper that gives scroll room (height set by JS) */
+.projects-sticky-outer {
+  position: relative;
+}
+
+/* Sticky viewport pinned for the duration of the scroll */
+.projects-sticky-inner {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-primary);
+}
+
+/* ── Header bar ── */
+.projects-hdr {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: clamp(28px, 4.5vh, 56px) clamp(20px, 4vw, 64px) clamp(18px, 2.5vh, 32px);
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.projects-hdr .section-label { margin-bottom: 6px; }
+
+.projects-hdr .section-title {
+  font-size: clamp(26px, 3.2vw, 44px);
+  line-height: 1.1;
+  margin: 0;
+}
+
+/* Progress indicator */
+.proj-progress {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.proj-count {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-muted);
+  letter-spacing: 0.06em;
+  min-width: 46px;
+  text-align: right;
+}
+
+.proj-bar {
+  width: 90px;
+  height: 2px;
+  background: var(--border-color);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.proj-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 2px;
+  width: 0%;
+  transition: width 0.12s linear;
+}
+
+/* ── Track area ── */
+.projects-track-wrap {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+}
+
+.projects-track {
+  display: flex;
+  height: 100%;
+  gap: 1px;
+  background: var(--border-color);
+  will-change: transform;
+  /* padding on left/right handled by first/last card having extra padding */
+}
+
+/* ── Cards ── */
+.project-card {
+  flex: 0 0 78vw;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-card);
+  overflow: hidden;
+  cursor: pointer;
+  position: relative;
+  transition: background var(--transition-slow);
+}
+
+.project-card:first-child { margin-left: clamp(20px, 4vw, 64px); }
+.project-card:last-child  { margin-right: clamp(20px, 4vw, 64px); }
+
+.project-card:hover { background: var(--bg-card-hover); }
+
+/* Image — fills remaining space */
+.project-card .project-visual {
+  position: relative;
+  overflow: hidden;
+  background: var(--bg-secondary);
+  flex: 1;
+  min-height: 0;
+}
+
+.project-card .project-visual img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  transition: transform 1.2s var(--ease-out-expo);
+  display: block;
+}
+
+.project-card:hover .project-visual img { transform: scale(1.03); }
+
+.project-card .project-visual::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.18) 0%, transparent 38%);
+  pointer-events: none;
+}
+
+/* Number badge */
+.project-number {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: rgba(255,255,255,0.92);
+  background: rgba(0,0,0,0.52);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  padding: 5px 12px;
+  border-radius: 100px;
+  letter-spacing: 0.07em;
+  z-index: 1;
+}
+
+/* Info panel — fixed height strip at bottom */
+.project-info {
+  flex-shrink: 0;
+  padding: 20px 28px 24px;
+  border-top: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  height: clamp(210px, 29vh, 268px);
+}
+
+.project-info-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.project-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 10px;
+  flex-shrink: 0;
+}
+
+.project-tags .ptag {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 100px;
+  background: var(--tag-bg);
+  color: var(--tag-text);
+}
+
+.project-info h3 {
+  font-family: var(--font-serif);
+  font-size: clamp(17px, 1.7vw, 23px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  margin-bottom: 8px;
+  flex-shrink: 0;
+}
+
+.project-info p {
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--text-secondary);
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  margin-bottom: 0;
+}
+
+/* Bottom row: meta + link */
+.project-info-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-color);
+  flex-shrink: 0;
+}
+
+.project-meta {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.project-meta .meta-item { text-align: left; }
+
+.project-meta .meta-value {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  line-height: 1;
+}
+
+.project-meta .meta-label {
+  font-size: 10px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-top: 3px;
+}
+
+.project-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: gap var(--transition-base);
+  letter-spacing: 0.02em;
+}
+
+.project-link:hover { gap: 13px; }
+
+.project-link svg {
+  width: 15px;
+  height: 15px;
+  transition: transform var(--transition-base);
+}
+
+.project-link:hover svg { transform: translateX(4px) translateY(-3px); }
+
+/* Scroll hint arrow (desktop) */
+.proj-scroll-hint {
+  position: absolute;
+  right: clamp(20px, 3vw, 48px);
+  bottom: clamp(16px, 2.5vh, 28px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 0.08em;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+
+.proj-scroll-hint svg {
+  width: 14px;
+  height: 14px;
+  animation: nudge-right 1.8s var(--ease-out-quart) infinite;
+}
+
+@keyframes nudge-right {
+  0%, 100% { transform: translateX(0); }
+  50%       { transform: translateX(5px); }
+}
+
+/* ========== CASE STUDY SECTION ========== */
+/* ========== ABOUT SECTION ========== */
+.about {
+  padding: var(--section-padding) 0;
+}
+
+.about-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: clamp(40px, 6vw, 80px);
+  align-items: start;
+}
+
+.about-text h3 {
+  font-family: var(--font-serif);
+  font-size: clamp(24px, 3vw, 36px);
+  font-weight: 700;
+  margin-bottom: 24px;
+  line-height: 1.2;
+}
+
+.about-text p {
+  font-size: 16px;
+  color: var(--text-secondary);
+  line-height: 1.8;
+  margin-bottom: 20px;
+}
+
+.about-education {
+  margin-top: 40px;
+}
+
+.edu-item {
+  padding: 20px 0;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.edu-item .edu-degree {
+  font-weight: 600;
+  font-size: 15px;
+  margin-bottom: 4px;
+}
+
+.edu-item .edu-school {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.edu-item .edu-year {
+  font-size: 12px;
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+/* Skills orbit */
+.skills-orbit {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 20px;
+}
+
+.skill-pill {
+  padding: 10px 20px;
+  border-radius: 100px;
+  font-size: 13px;
+  font-weight: 500;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  transition: all var(--transition-base);
+  cursor: default;
+}
+
+.skill-pill:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-subtle);
+  transform: translateY(-2px);
+}
+
+.skill-pill.accent {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+/* ========== CONTACT SECTION ========== */
+.contact {
+  padding: var(--section-padding) 0;
+  padding-bottom: 60px;
+}
+
+.contact-inner {
+  text-align: center;
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+.contact-inner .big-heading {
+  font-family: var(--font-serif);
+  font-size: clamp(36px, 6vw, 72px);
+  font-weight: 700;
+  line-height: 1.05;
+  margin-bottom: 24px;
+}
+
+.contact-inner .big-heading span { color: var(--accent); font-style: italic; }
+
+.contact-inner > p {
+  font-size: 16px;
+  color: var(--text-secondary);
+  margin-bottom: 48px;
+  line-height: 1.7;
+}
+
+.contact-links {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 48px;
+}
+
+.contact-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 28px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 100px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  transition: all var(--transition-base);
+}
+
+.contact-link:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-card);
+}
+
+.contact-link svg {
+  width: 18px;
+  height: 18px;
+  opacity: 0.6;
+  transition: opacity var(--transition-base);
+}
+
+.contact-link:hover svg { opacity: 1; }
+
+/* ========== FOOTER ========== */
+footer {
+  padding: 32px 0;
+  border-top: 1px solid var(--border-color);
+  text-align: center;
+}
+
+footer p {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+footer p span { color: var(--accent); }
+
+/* ========== SCROLL REVEAL ANIMATIONS ========== */
+.reveal {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.8s var(--ease-out-expo), transform 0.8s var(--ease-out-expo);
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+.reveal-delay-4 { transition-delay: 0.4s; }
+
+/* ========== CUSTOM CURSOR ========== */
+.cursor-dot {
+  position: fixed;
+  width: 8px;
+  height: 8px;
+  background: var(--accent);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transition: width 0.3s, height 0.3s, margin 0.3s, background 0.3s;
+  mix-blend-mode: difference;
+}
+
+.cursor-ring {
+  position: fixed;
+  width: 36px;
+  height: 36px;
+  border: 1.5px solid var(--accent);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9998;
+  opacity: 0.5;
+  transition: width 0.4s, height 0.4s, margin 0.4s, opacity 0.4s, border 0.4s;
+}
+
+.cursor-dot.hover {
+  width: 40px;
+  height: 40px;
+  margin: -16px;
+  background: rgba(255,107,53,0.15);
+  mix-blend-mode: normal;
+}
+
+.cursor-ring.hover {
+  width: 60px;
+  height: 60px;
+  margin: -12px;
+  opacity: 0.3;
+}
+
+/* ========== REDUCED MOTION ========== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .ticker-track { animation: none; }
+  .cursor-dot, .cursor-ring { display: none !important; }
+}
+
+/* ========== RESPONSIVE ========== */
+@media (max-width: 900px) {
+  /* Switch horizontal scroll to native swipe on mobile */
+  .projects-sticky-outer { height: auto !important; }
+
+  .projects-sticky-inner {
+    position: relative;
+    height: auto;
+    overflow: visible;
+  }
+
+  .projects-track-wrap {
+    overflow-x: scroll;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    padding-bottom: 0;
+  }
+
+  .projects-track-wrap::-webkit-scrollbar { display: none; }
+
+  .projects-track {
+    transform: none !important;
+    padding: 0 clamp(16px, 4vw, 32px);
+    gap: 14px;
+    background: transparent;
+    height: auto;
+  }
+
+  .project-card {
+    flex: 0 0 82vw;
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    height: 72vh;
+    min-height: 440px;
+    scroll-snap-align: start;
+  }
+
+  .project-card:first-child { margin-left: 0; }
+  .project-card:last-child  { margin-right: 0; }
+
+  .project-info { height: auto; padding: 18px 20px 20px; }
+  .project-info p { -webkit-line-clamp: 3; }
+
+  .proj-scroll-hint { display: none; }
+
+  .cs-grid { grid-template-columns: 1fr; }
+  .about-grid { grid-template-columns: 1fr; }
+  .cursor-dot, .cursor-ring { display: none !important; }
+}
+
+@media (max-width: 640px) {
+  #video-landing { height: 300vh; }
+  .nav-links { display: none; }
+  .nav-hamburger { display: flex; }
+  .nav-links.open {
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    background: var(--bg-primary);
+    justify-content: center;
+    align-items: center;
+    gap: 32px;
+    z-index: 999;
+  }
+  .nav-links.open a { font-size: 24px; }
+
+  .hero-name { margin-bottom: 16px; }
+  .project-meta { gap: 16px; }
+  .contact-links { flex-direction: column; align-items: center; }
+  .theme-toggle { top: 20px; right: 20px; }
+}
+
+/* ========== LOADING SCREEN ========== */
+.loader {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: #000;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 20px;
+  transition: opacity 0.6s, visibility 0.6s;
+}
+
+.loader.hidden {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.loader-bar {
+  width: 120px;
+  height: 2px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.loader-bar-fill {
+  height: 100%;
+  background: var(--accent);
+  width: 0%;
+  border-radius: 2px;
+  animation: loader-fill 1.5s var(--ease-out-expo) forwards;
+}
+
+@keyframes loader-fill {
+  to { width: 100%; }
+}
+
+.loader-text {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.4);
+}
+
+/* ========== PROJECT VISUAL PLACEHOLDERS ========== */
+.visual-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--text-muted);
+  background: linear-gradient(135deg, var(--bg-secondary), var(--bg-card));
+}
+
+.visual-urbaneyez {
+  background: linear-gradient(135deg, #0d1117, #161b22);
+  color: #58a6ff;
+  font-size: 28px;
+  font-family: var(--font-serif);
+  font-weight: 700;
+}
+
+.visual-dharavi {
+  background: linear-gradient(135deg, #1a0a2e, #2d1b69);
+  color: #a78bfa;
+  font-size: 28px;
+  font-family: var(--font-serif);
+  font-weight: 700;
+}
+
+.visual-ims {
+  background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+  color: #67e8f9;
+  font-size: 28px;
+  font-family: var(--font-serif);
+  font-weight: 700;
+}
+
+.visual-civic {
+  background: linear-gradient(135deg, #1a1a2e, #16213e);
+  color: #fbbf24;
+  font-size: 28px;
+  font-family: var(--font-serif);
+  font-weight: 700;
+}
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div class="loader" id="loader">
+  <div class="loader-bar"><div class="loader-bar-fill"></div></div>
+  <div class="loader-text">Loading experience</div>
+</div>
+
+<!-- CUSTOM CURSOR -->
+<div class="cursor-dot" id="cursor-dot"></div>
+<div class="cursor-ring" id="cursor-ring"></div>
+
+<!-- THEME TOGGLE -->
+<button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme">
+  <div class="toggle-thumb">
+    <span class="icon-moon" style="font-size:11px;">🌙</span>
+    <span class="icon-sun" style="font-size:11px;position:absolute;">☀️</span>
+  </div>
+</button>
+
+<!-- ========== SCROLL CANVAS LANDING ========== -->
+<section id="video-landing">
+  <div id="video-container">
+    <canvas id="scroll-canvas"></canvas>
+    <div id="video-overlay"></div>
+  </div>
+  <div id="scroll-progress">
+    <span>Scroll</span>
+    <div class="bar"><div class="bar-fill" id="bar-fill"></div></div>
+  </div>
+</section>
+
+<!-- ========== NAVIGATION ========== -->
+<nav id="main-nav">
+  <div class="nav-inner">
+    <a href="#" class="nav-logo">Kaushik<span>.AIX</span></a>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="#work">Work</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <button class="nav-hamburger" id="nav-hamburger" aria-label="Toggle menu" tabindex="0">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- ========== HERO ========== -->
+<section class="hero" id="hero">
+  <div class="container">
+    <div class="hero-content">
+      <div class="hero-label reveal">
+        <span class="dot"></span>
+        Open to work & collabs · 2025
+      </div>
+      <h1 class="hero-name reveal reveal-delay-1">
+        <span class="first">Ankam</span>
+        <span class="last">Kaushik</span>
+      </h1>
+      <p class="hero-title-line reveal reveal-delay-2">
+        <strong>AI Experience Designer</strong> & Graduate Researcher at NIFT Mumbai — making intelligent systems feel human, intuitive, and actually useful.
+      </p>
+      <div class="hero-tags reveal reveal-delay-3">
+        <span class="tag">AIX Design</span>
+        <span class="tag">Prompt Engineering</span>
+        <span class="tag">Human-in-the-Loop</span>
+        <span class="tag">Civic Tech</span>
+        <span class="tag">M.Des 2025–27</span>
+        <span class="tag">No-Code Automation</span>
+      </div>
+      <a href="#work" class="hero-cta reveal reveal-delay-4">
+        View my work
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+    <div class="hero-scroll-hint">Scroll to explore</div>
+  </div>
+</section>
+
+<!-- ========== TICKER ========== -->
+<div class="ticker">
+  <div class="ticker-track">
+    <span>AIX Design</span><span>Prompt Engineering</span><span>Service Blueprinting</span>
+    <span>Figma</span><span>Miro</span><span>Claude</span><span>Conversational UI</span>
+    <span>Digital Democracy</span><span>No-Code Automation</span><span>NIFT Mumbai</span>
+    <span>AIX Design</span><span>Prompt Engineering</span><span>Service Blueprinting</span>
+    <span>Figma</span><span>Miro</span><span>Claude</span><span>Conversational UI</span>
+    <span>Digital Democracy</span><span>No-Code Automation</span><span>NIFT Mumbai</span>
+  </div>
+</div>
+
+<!-- ========== PROJECTS ========== -->
+<section class="projects" id="work">
+  <div class="projects-sticky-outer" id="projects-sticky-outer">
+    <div class="projects-sticky-inner">
+
+      <!-- Header bar -->
+      <div class="projects-hdr reveal">
+        <div>
+          <div class="section-label">Selected Work</div>
+          <h2 class="section-title">Featured Projects</h2>
+        </div>
+        <div class="proj-progress">
+          <span class="proj-count" id="proj-count">01 / 04</span>
+          <div class="proj-bar"><div class="proj-fill" id="proj-fill"></div></div>
+        </div>
+      </div>
+
+      <!-- Horizontal track -->
+      <div class="projects-track-wrap">
+        <div class="projects-track" id="projects-track">
+
+          <!-- ── Card 1: CivicSnap.ai ── -->
+          <div class="project-card">
+            <div class="project-visual">
+              <img
+                src="https://s0.wp.com/mshots/v1/https%3A%2F%2Furbaneyez.netlify.app?w=1400&h=900"
+                alt="CivicSnap.ai — AI Civic Grievance System"
+                loading="lazy"
+                onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"
+              >
+              <div class="visual-placeholder visual-civic" style="display:none;">
+                <div style="text-align:center;">
+                  <div style="font-size:13px;font-family:var(--font-mono);letter-spacing:0.12em;text-transform:uppercase;color:#22c55e;margin-bottom:10px;">India Innovates 2026</div>
+                  CivicSnap.ai
+                </div>
+              </div>
+              <div class="project-number">01</div>
+            </div>
+            <div class="project-info">
+              <div class="project-info-body">
+                <div class="project-tags">
+                  <span class="ptag">Agentic AI</span>
+                  <span class="ptag">Civic Tech</span>
+                  <span class="ptag">WhatsApp</span>
+                  <span class="ptag">No-Code</span>
+                </div>
+                <h3>CivicSnap.ai — AI Civic Grievance System</h3>
+                <p>An AI-powered civic grievance system built entirely on WhatsApp. Snap a pothole, sewage overflow, or broken streetlight — agentic AI files the complaint on CPGRAMS and sends resolution proof. No app. No login. No barriers.</p>
+              </div>
+              <div class="project-info-foot">
+                <div class="project-meta">
+                  <div class="meta-item">
+                    <div class="meta-value">500M+</div>
+                    <div class="meta-label">WhatsApp Users</div>
+                  </div>
+                  <div class="meta-item">
+                    <div class="meta-value">22+</div>
+                    <div class="meta-label">Languages</div>
+                  </div>
+                  <div class="meta-item">
+                    <div class="meta-value">72hr</div>
+                    <div class="meta-label">Avg. Resolution</div>
+                  </div>
+                </div>
+                <a href="https://urbaneyez.netlify.app/#prototype" class="project-link" target="_blank">
+                  View Prototype
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M17 7H7M17 7V17"/></svg>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- ── Card 2: Dhairyam ── -->
+          <div class="project-card">
+            <div class="project-visual">
+              <img
+                src="https://s0.wp.com/mshots/v1/https%3A%2F%2Fkaushik-portfolio-two.vercel.app%2Fdharavi-dream.html?w=1400&h=900"
+                alt="Dhairyam — Confidence & Expression Playbook"
+                loading="lazy"
+                onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"
+              >
+              <div class="visual-placeholder visual-dharavi" style="display:none;">
+                <div style="text-align:center;">
+                  <div style="font-size:13px;font-family:var(--font-mono);letter-spacing:0.12em;text-transform:uppercase;color:#c4b5fd;margin-bottom:10px;">NIFT Mumbai · Dharavi Dream Project</div>
+                  Dhairyam
+                  <div style="font-size:16px;font-family:var(--font-serif);font-weight:400;color:#a78bfa;margin-top:8px;font-style:italic;">धैर्यम् — courage</div>
+                </div>
+              </div>
+              <div class="project-number">02</div>
+            </div>
+            <div class="project-info">
+              <div class="project-info-body">
+                <div class="project-tags">
+                  <span class="ptag">Service Design</span>
+                  <span class="ptag">Education</span>
+                  <span class="ptag">Social Impact</span>
+                </div>
+                <h3>Dhairyam — Confidence & Expression Playbook</h3>
+                <p>A culturally grounded 8-activity playbook for children aged 7–15 in Dharavi, Mumbai. Built through applied ethnography and field immersion with The Dharavi Dream Project's hip-hop education program.</p>
+              </div>
+              <div class="project-info-foot">
+                <div class="project-meta">
+                  <div class="meta-item">
+                    <div class="meta-value">8</div>
+                    <div class="meta-label">Activities</div>
+                  </div>
+                  <div class="meta-item">
+                    <div class="meta-value">7–15</div>
+                    <div class="meta-label">Age Group</div>
+                  </div>
+                  <div class="meta-item">
+                    <div class="meta-value">32</div>
+                    <div class="meta-label">Pages</div>
+                  </div>
+                </div>
+                <a href="dharavi-dream.html" class="project-link" target="_blank">
+                  Explore Project
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M17 7H7M17 7V17"/></svg>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- ── Card 3: CivicAvatar.ai ── -->
+          <div class="project-card">
+            <div class="project-visual">
+              <img
+                src="https://s0.wp.com/mshots/v1/https%3A%2F%2Fportfoliage.vercel.app?w=1400&h=900"
+                alt="CivicAvatar.ai"
+                loading="lazy"
+                onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"
+              >
+              <div class="visual-placeholder" style="display:none;background:linear-gradient(135deg,#0f172a,#1e3a5f);color:#fbbf24;font-size:24px;font-family:var(--font-serif);font-weight:700;">
+                <div style="text-align:center;">CivicAvatar.ai<div style="font-size:12px;font-family:var(--font-mono);color:#94a3b8;margin-top:8px;font-weight:400;">AI Multilingual Civic Assistant</div></div>
+              </div>
+              <div class="project-number">03</div>
+            </div>
+            <div class="project-info">
+              <div class="project-info-body">
+                <div class="project-tags">
+                  <span class="ptag">Conversational AI</span>
+                  <span class="ptag">Voice UI</span>
+                  <span class="ptag">n8n</span>
+                  <span class="ptag">Bhashini</span>
+                </div>
+                <h3>CivicAvatar.ai — AI Multilingual Civic Assistant</h3>
+                <p>AI avatar that speaks your language — enabling citizens to interact with government services through voice in 22+ Indian languages. Built with n8n, ElevenLabs, HeyGen & Bhashini.</p>
+              </div>
+              <div class="project-info-foot">
+                <div class="project-meta">
+                  <div class="meta-item">
+                    <div class="meta-value">22+</div>
+                    <div class="meta-label">Languages</div>
+                  </div>
+                  <div class="meta-item">
+                    <div class="meta-value">4</div>
+                    <div class="meta-label">AI Systems</div>
+                  </div>
+                </div>
+                <a href="https://portfoliage.vercel.app/#civic" class="project-link" target="_blank">
+                  Deep Dive
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M17 7H7M17 7V17"/></svg>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- ── Card 4: Ankam Brothers IMS ── -->
+          <div class="project-card">
+            <div class="project-visual">
+              <img
+                src="https://s0.wp.com/mshots/v1/https%3A%2F%2Fkaushik-portfolio-two.vercel.app%2Fankam-brothers-ims-case-study.html?w=1400&h=900"
+                alt="Ankam Brothers IMS"
+                loading="lazy"
+                onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"
+              >
+              <div class="visual-placeholder visual-ims" style="display:none;">
+                <div style="text-align:center;">Ankam Brothers<div style="font-size:12px;font-family:var(--font-mono);color:#94a3b8;margin-top:8px;font-weight:400;">Inventory Management System</div></div>
+              </div>
+              <div class="project-number">04</div>
+            </div>
+            <div class="project-info">
+              <div class="project-info-body">
+                <div class="project-tags">
+                  <span class="ptag">Product Design</span>
+                  <span class="ptag">Full-Stack</span>
+                  <span class="ptag">Operations</span>
+                </div>
+                <h3>Ankam Brothers IMS — Inventory Management System</h3>
+                <p>A problem-first product case for a vertically integrated garment business — manufacturing, retail, and export. Tackling ₹3.8L+ in untracked vendor credit and inventory blind spots.</p>
+              </div>
+              <div class="project-info-foot">
+                <div class="project-meta">
+                  <div class="meta-item">
+                    <div class="meta-value">₹3.8L+</div>
+                    <div class="meta-label">Credit Tracked</div>
+                  </div>
+                  <div class="meta-item">
+                    <div class="meta-value">3</div>
+                    <div class="meta-label">Business Verticals</div>
+                  </div>
+                </div>
+                <a href="ankam-brothers-ims-case-study.html" class="project-link" target="_blank">
+                  View Case Study
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M17 7H7M17 7V17"/></svg>
+                </a>
+              </div>
+            </div>
+          </div>
+
+        </div><!-- /projects-track -->
+      </div><!-- /projects-track-wrap -->
+
+      <!-- Scroll hint -->
+      <div class="proj-scroll-hint" id="proj-scroll-hint">
+        scroll
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </div>
+
+    </div><!-- /projects-sticky-inner -->
+  </div><!-- /projects-sticky-outer -->
+</section>
+
+<!-- ========== CASE STUDY ========== -->
+
+<!-- ========== ABOUT ========== -->
+<section class="about" id="about">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-label">About Me</div>
+      <h2 class="section-title">Making AI<br>Feel Human</h2>
+    </div>
+
+    <div class="about-grid">
+      <div class="about-text reveal">
+        <h3>Hi, I'm Kaushik</h3>
+        <p>I'm an AI Experience Designer and Graduate Researcher at NIFT Mumbai. I bridge the gap between complex AI systems and real people — making technology that's intuitive, ethical, and delightful.</p>
+        <p>I speak English, Hindi & Telugu. I'm passionate about designing systems where intelligence meets empathy, and where every interaction feels natural — not artificial.</p>
+        <p>Currently focused on civic technology, conversational UI, and building no-code AI solutions that serve the underserved.</p>
+
+        <div class="about-education">
+          <div class="edu-item reveal">
+            <div class="edu-degree">Master of Design (M.Des)</div>
+            <div class="edu-school">NIFT Mumbai</div>
+            <div class="edu-year">2025–27</div>
+          </div>
+          <div class="edu-item reveal">
+            <div class="edu-degree">Bachelor of Business Administration</div>
+            <div class="edu-school">University</div>
+            <div class="edu-year">2019–21 · CGPA 7.35</div>
+          </div>
+          <div class="edu-item reveal">
+            <div class="edu-degree">Secondary School Certificate</div>
+            <div class="edu-school">Hyderabad Public School</div>
+            <div class="edu-year">2016 · CGPA 8.8</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="skills-orbit reveal">
+        <span class="skill-pill accent">AIX Design</span>
+        <span class="skill-pill">Prompt Engineering</span>
+        <span class="skill-pill">Conversational UI</span>
+        <span class="skill-pill">Human-in-the-Loop</span>
+        <span class="skill-pill">Service Blueprinting</span>
+        <span class="skill-pill accent">Figma</span>
+        <span class="skill-pill">Miro</span>
+        <span class="skill-pill">Midjourney</span>
+        <span class="skill-pill accent">Claude</span>
+        <span class="skill-pill">n8n</span>
+        <span class="skill-pill">ElevenLabs</span>
+        <span class="skill-pill">HeyGen</span>
+        <span class="skill-pill">ChatGPT</span>
+        <span class="skill-pill">User Research</span>
+        <span class="skill-pill">Journey Mapping</span>
+        <span class="skill-pill">Business Design</span>
+        <span class="skill-pill">Strategy</span>
+        <span class="skill-pill">Empathy</span>
+        <span class="skill-pill">Adaptability</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== CONTACT ========== -->
+<section class="contact" id="contact">
+  <div class="container">
+    <div class="contact-inner reveal">
+      <h2 class="big-heading">Let's make<br><span>stuff</span></h2>
+      <p>Open to internships, collabs, and research opportunities in AIX design and civic tech. Based in Navi Mumbai, available globally.</p>
+
+      <div class="contact-links">
+        <a href="mailto:kaushikankam0801@gmail.com" class="contact-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 6L2 7"/></svg>
+          kaushikankam0801@gmail.com
+        </a>
+        <a href="tel:+919110566486" class="contact-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+          +91 9110566486
+        </a>
+        <a href="https://www.linkedin.com/in/ankamkaushik" class="contact-link" target="_blank">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-4 0v7h-4v-7a6 6 0 016-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+          LinkedIn
+        </a>
+      </div>
+
+      <p style="font-size:13px;color:var(--text-muted);">Kharghar, Navi Mumbai, MH</p>
+    </div>
+  </div>
+</section>
+
+<!-- ========== FOOTER ========== -->
+<footer>
+  <div class="container">
+    <p>&copy; 2025 Ankam Kaushik · <span>AI Experience Designer</span> · NIFT Mumbai · M.Des 2025–27</p>
+  </div>
+</footer>
+
+<!-- ========== SCRIPTS ========== -->
+<script>
+/* ===== LOADER ===== */
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('hidden');
+  }, 1600);
+});
+
+/* ===== THEME TOGGLE ===== */
+const themeToggle = document.getElementById('theme-toggle');
+const html = document.documentElement;
+
+// Check saved preference
+const savedTheme = (function() {
+  try { return window.localStorage ? localStorage.getItem('theme') : null; } catch(e) { return null; }
+})();
+if (savedTheme) html.setAttribute('data-theme', savedTheme);
+
+themeToggle.addEventListener('click', () => {
+  const current = html.getAttribute('data-theme');
+  const next = current === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  try { if (window.localStorage) localStorage.setItem('theme', next); } catch(e) {}
+});
+
+/* ===== SCROLL-DRIVEN CANVAS FRAMES ===== */
+const canvas = document.getElementById('scroll-canvas');
+const ctx = canvas.getContext('2d');
+const videoLanding = document.getElementById('video-landing');
+const videoOverlay = document.getElementById('video-overlay');
+const barFill = document.getElementById('bar-fill');
+const scrollProgress = document.getElementById('scroll-progress');
+
+const TOTAL_FRAMES = 127;
+const frames = [];
+let framesLoaded = 0;
+let framesReady = false;
+let drawnFrame = -1;
+
+// Smooth interpolation state
+let targetFrame = 0;
+let displayFrame = 0; // floating-point for smooth lerp
+const LERP_SPEED = 0.18; // higher = snappier, lower = smoother (0.1–0.3 sweet spot)
+
+// Set canvas resolution to match viewport for sharp rendering
+function resizeCanvas() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const container = document.getElementById('video-container');
+  canvas.width = container.clientWidth * dpr;
+  canvas.height = container.clientHeight * dpr;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  // Force redraw after resize
+  if (framesReady && drawnFrame >= 0) {
+    const idx = drawnFrame;
+    drawnFrame = -1;
+    renderFrame(idx);
+  }
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+// Preload all frames
+function preloadFrames() {
+  for (let i = 1; i <= TOTAL_FRAMES; i++) {
+    const img = new Image();
+    img.decoding = 'async';
+    const num = String(i).padStart(4, '0');
+    img.src = `frames/frame_${num}.jpg`;
+    img.onload = img.onerror = () => {
+      framesLoaded++;
+      if (framesLoaded === TOTAL_FRAMES) {
+        framesReady = true;
+        renderFrame(0);
+        startAnimationLoop();
+      }
+    };
+    frames.push(img);
+  }
+}
+
+function renderFrame(index) {
+  index = Math.max(0, Math.min(TOTAL_FRAMES - 1, index));
+  if (index === drawnFrame) return;
+  drawnFrame = index;
+  const img = frames[index];
+  if (img && img.complete && img.naturalWidth > 0) {
+    const cw = canvas.width, ch = canvas.height;
+    const iw = img.naturalWidth, ih = img.naturalHeight;
+    const scale = Math.max(cw / iw, ch / ih);
+    const sw = iw * scale, sh = ih * scale;
+    const sx = (cw - sw) / 2, sy = (ch - sh) / 2;
+    ctx.clearRect(0, 0, cw, ch);
+    ctx.drawImage(img, sx, sy, sw, sh);
+  }
+}
+
+// Continuous animation loop — lerps displayFrame toward targetFrame every tick
+function startAnimationLoop() {
+  function tick() {
+    if (!framesReady) { requestAnimationFrame(tick); return; }
+
+    // Smooth interpolation toward target
+    const diff = targetFrame - displayFrame;
+    if (Math.abs(diff) > 0.3) {
+      displayFrame += diff * LERP_SPEED;
+    } else {
+      displayFrame = targetFrame; // snap when close enough
+    }
+
+    renderFrame(Math.round(displayFrame));
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+preloadFrames();
+
+// Scroll reads the target — the animation loop handles the rest
+function handleVideoScroll() {
+  const rect = videoLanding.getBoundingClientRect();
+  const scrollHeight = videoLanding.offsetHeight - window.innerHeight;
+  const scrolled = -rect.top;
+  const progress = Math.max(0, Math.min(1, scrolled / scrollHeight));
+
+  // Set target frame (animation loop will smoothly interpolate to it)
+  targetFrame = progress * (TOTAL_FRAMES - 1);
+
+  // Update progress bar
+  barFill.style.width = (progress * 100) + '%';
+
+  // Fade out scroll indicator
+  if (progress > 0.1) {
+    scrollProgress.style.opacity = Math.max(0, 1 - (progress - 0.1) / 0.2);
+  } else {
+    scrollProgress.style.opacity = 1;
+  }
+
+  // Overlay fade at end
+  if (progress > 0.85) {
+    const fadeProgress = (progress - 0.85) / 0.15;
+    videoOverlay.style.opacity = fadeProgress;
+  } else {
+    videoOverlay.style.opacity = 0;
+  }
+}
+
+/* ===== NAVIGATION ===== */
+const nav = document.getElementById('main-nav');
+let lastScroll = 0;
+let navVisible = true;
+
+function handleNavScroll() {
+  const videoBottom = videoLanding.offsetTop + videoLanding.offsetHeight;
+  const currentScroll = window.scrollY;
+
+  // Only show nav after video section
+  if (currentScroll < videoBottom - window.innerHeight * 0.5) {
+    nav.style.opacity = '0';
+    nav.style.pointerEvents = 'none';
+    return;
+  }
+
+  nav.style.opacity = '1';
+  nav.style.pointerEvents = 'auto';
+
+  // Scrolled state
+  if (currentScroll > videoBottom) {
+    nav.classList.add('scrolled');
+  } else {
+    nav.classList.remove('scrolled');
+  }
+
+  // Hide/show on scroll direction
+  if (currentScroll > lastScroll && currentScroll > videoBottom + 200) {
+    if (navVisible) { nav.classList.add('hidden-nav'); navVisible = false; }
+  } else {
+    if (!navVisible) { nav.classList.remove('hidden-nav'); navVisible = true; }
+  }
+
+  lastScroll = currentScroll;
+}
+
+/* ===== SCROLL REVEAL ===== */
+const revealElements = document.querySelectorAll('.reveal');
+
+function handleReveal() {
+  const trigger = window.innerHeight * 0.88;
+  revealElements.forEach(el => {
+    const top = el.getBoundingClientRect().top;
+    if (top < trigger) {
+      el.classList.add('visible');
+    }
+  });
+}
+
+/* ===== SCROLL HANDLER ===== */
+// Use passive scroll listener — lightweight since heavy work is in the animation loop
+window.addEventListener('scroll', () => {
+  handleVideoScroll();
+  handleNavScroll();
+  handleReveal();
+}, { passive: true });
+
+// Initial calls
+handleReveal();
+
+/* ===== CUSTOM CURSOR ===== */
+const cursorDot = document.getElementById('cursor-dot');
+const cursorRing = document.getElementById('cursor-ring');
+let mouseX = 0, mouseY = 0;
+let ringX = 0, ringY = 0;
+
+document.addEventListener('mousemove', e => {
+  mouseX = e.clientX;
+  mouseY = e.clientY;
+  cursorDot.style.left = mouseX + 'px';
+  cursorDot.style.top = mouseY + 'px';
+});
+
+function animateCursor() {
+  ringX += (mouseX - ringX) * 0.12;
+  ringY += (mouseY - ringY) * 0.12;
+  cursorRing.style.left = ringX + 'px';
+  cursorRing.style.top = ringY + 'px';
+  requestAnimationFrame(animateCursor);
+}
+animateCursor();
+
+// Hover states
+const hoverTargets = document.querySelectorAll('a, button, .project-card, .project-card-sm, .skill-pill, .contact-link, .tag');
+hoverTargets.forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursorDot.classList.add('hover');
+    cursorRing.classList.add('hover');
+  });
+  el.addEventListener('mouseleave', () => {
+    cursorDot.classList.remove('hover');
+    cursorRing.classList.remove('hover');
+  });
+});
+
+/* ===== HAMBURGER MENU ===== */
+document.getElementById('nav-hamburger').addEventListener('click', () => {
+  document.getElementById('nav-links').classList.toggle('open');
+});
+
+/* ===== SMOOTH SCROLL FOR NAV LINKS ===== */
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+  anchor.addEventListener('click', function(e) {
+    const href = this.getAttribute('href');
+    if (href === '#') return;
+    e.preventDefault();
+    const target = document.querySelector(href);
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      // Close mobile menu
+      document.getElementById('nav-links').classList.remove('open');
+    }
+  });
+});
+
+/* ===== PARALLAX SKILL PILLS ===== */
+const skillPills = document.querySelectorAll('.skill-pill');
+skillPills.forEach((pill, i) => {
+  pill.style.animationDelay = (i * 0.05) + 's';
+});
+
+/* ===== HORIZONTAL PROJECTS SCROLL ===== */
+(function () {
+  const outer  = document.getElementById('projects-sticky-outer');
+  const track  = document.getElementById('projects-track');
+  const fill   = document.getElementById('proj-fill');
+  const count  = document.getElementById('proj-count');
+  const hint   = document.getElementById('proj-scroll-hint');
+
+  if (!outer || !track) return;
+
+  const CARD_COUNT = track.children.length;
+  let maxTx = 0;
+
+  /* Recalculate on resize */
+  function setup() {
+    /* Only active on desktop */
+    if (window.innerWidth <= 900) {
+      outer.style.height = '';
+      track.style.transform = '';
+      return;
+    }
+    maxTx = track.scrollWidth - track.offsetWidth;
+    outer.style.height = (window.innerHeight + maxTx) + 'px';
+  }
+
+  /* Drive translation from scroll position */
+  let raf = false;
+  function update() {
+    if (window.innerWidth <= 900) { raf = false; return; }
+
+    const rect     = outer.getBoundingClientRect();
+    const scrolled = -rect.top;                          // px scrolled into section
+    const budget   = outer.offsetHeight - window.innerHeight; // total scroll budget
+
+    if (scrolled < 0 || scrolled > budget) { raf = false; return; }
+
+    const progress = scrolled / budget;
+    const tx       = -(progress * maxTx);
+
+    track.style.transform = `translateX(${tx}px)`;
+
+    /* Progress UI */
+    fill.style.width = (progress * 100) + '%';
+    const cur = Math.min(Math.floor(progress * CARD_COUNT) + 1, CARD_COUNT);
+    count.textContent = String(cur).padStart(2, '0') + ' / ' + String(CARD_COUNT).padStart(2, '0');
+
+    /* Fade hint out after 15% scroll */
+    if (hint) hint.style.opacity = progress > 0.15 ? '0' : '1';
+
+    raf = false;
+  }
+
+  window.addEventListener('scroll', () => {
+    if (!raf) { raf = true; requestAnimationFrame(update); }
+  }, { passive: true });
+
+  window.addEventListener('resize', () => { setup(); update(); });
+
+  setup();
+  update();
+})();
+</script>
+
+</body>
+</html>
